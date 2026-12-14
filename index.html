@@ -270,6 +270,27 @@ button.ovk .more{font-size:12px;font-weight:700;color:var(--accent)}
 header.top .who{max-width:min(100%,560px)}header.top .role{justify-content:flex-end;text-align:right}
 #locLine{flex-basis:100%;order:3;text-align:right;font-size:12px;opacity:.92}#locLine:empty{display:none}
 @media (max-width:700px){header.top .role{justify-content:flex-start;text-align:left}#locLine{text-align:left}}
+
+/* learner borrowing + notifications */
+.bell{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;padding:2px 10px;border-radius:999px;font-size:14px;line-height:1.5;min-height:0}
+.bell .count{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:#d93025;color:#fff;font-size:11px;text-align:center}
+.lsteps{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.lsteps span{padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.lsteps span.done{background:var(--soft);color:var(--ink)}
+.lsteps span.now{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.lnote{margin:0;padding:8px 12px;border-left:4px solid var(--gold);background:var(--soft);border-radius:4px}
+.lnote.late{border-left-color:#b3261e}
+.lguide{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.notif{border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.notif.unread{border-left:4px solid var(--gold);background:var(--soft)}
+.lbars{display:flex;flex-direction:column;gap:6px}
+.lbar{display:grid;grid-template-columns:minmax(120px,42%) 1fr 36px;gap:8px;align-items:center;font-size:14px}
+.lbar .trk{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.lbar .trk i{display:block;height:100%;background:var(--accent)}
+.lbar.top .trk i{background:var(--gold)}
+.lbar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btnlink{display:inline-block;padding:6px 14px;border-radius:4px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600}
+.learnbox{border-top:1px solid var(--line);padding-top:12px}
 </style>
 </head>
 <body>
@@ -294,9 +315,10 @@ header.top .who{max-width:min(100%,560px)}header.top .role{justify-content:flex-
     <a href="#catalog" data-view="catalog">Search catalog</a>
     <a href="#add" data-view="add">Add resource</a>
     <a href="#loans" data-view="loans">Interlibrary loans<span class="count" id="illCount" hidden></span></a>
+    <a href="#learners" data-view="learners" id="lnTab" hidden>Library borrowing<span class="count" id="lnCount" hidden></span></a>
+    <a href="#myrequests" data-view="myrequests" id="mrTab">My requests</a>
     <a href="#dashboard" data-view="dashboard">Dashboard</a>
     <a href="#reports" data-view="reports" id="repTab" hidden>Reports</a>
-    <a href="#health" data-view="health" id="hlTab" hidden>Library collection health</a>
     <a href="#libraries" data-view="libraries">Libraries</a>
     <a href="#analytics" data-view="analytics" id="anaTab" hidden>Site analytics</a>
     <a href="#account" data-view="account"><span id="acctLabel">Sign up / Log in</span><span class="count" id="pendCount" hidden></span></a>
@@ -454,33 +476,9 @@ header.top .who{max-width:min(100%,560px)}header.top .role{justify-content:flex-
     </div>
   </section>
 
-  <!-- COLLECTION HEALTH (division staff only) -->
-  <section id="v-health" class="stack" hidden>
-    <div class="panel stack" id="healthPanel">
-      <div class="row" style="justify-content:space-between;align-items:end">
-        <div><h2 id="hl_title">Library collection health</h2><p class="note" style="margin:4px 0 0">Choose a school library to see its health check, prescription, balance of the collection and titles suggested for weeding. Only the Division Librarian, the LR Manager and the LR Project Development Officer can see this page.</p></div>
-        <label class="w180" style="min-width:240px">Library<select id="hl_lib"></select></label>
-      </div>
-      <div class="kpis" id="hl_kpis"><p class="note">Loading…</p></div>
-      <div class="chartgrid">
-        <div class="chartcard"><h3>Age of the collection</h3><p class="note">Titles grouped by copyright year.</p>
-          <div class="chartbox" style="height:240px"><canvas id="c_age" role="img" aria-label="Bar chart of titles by age of copyright"></canvas></div><div id="f_age"></div><div id="hl_agenote" class="note"></div></div>
-        <div class="chartcard"><h3>Filipiniana collection</h3><p class="note">Titles marked as Filipiniana compared with the rest of the collection.</p>
-          <div class="chartbox" style="height:240px"><canvas id="c_fil" role="img" aria-label="Bar chart of Filipiniana and other titles"></canvas></div><div id="f_fil"></div><div id="hl_filnote" class="note"></div></div>
-      </div>
-      <div class="hx" id="hl_rx"></div>
-      <div class="stack">
-        <h3 style="margin:0">Balance of the collection</h3>
-        <p class="note" style="margin:0">Compared with the recommended share of each section of the collection. Each title is counted once: Filipiniana first, then Fiction, then its Dewey Decimal class. Green means healthy, red means not healthy.</p>
-        <div class="stack" id="hl_bal" style="gap:10px"></div>
-      </div>
-      <div class="stack">
-        <h3 style="margin:0">Suggested for weeding</h3>
-        <p class="note" style="margin:0">Division rule: the collection should have been published within the last 10 years. (The Standards for Philippine Libraries require at least 20% of the collection to be from the last 10 years.) Titles published more than 10 years ago, and titles in poor condition, are suggested for weeding. These are suggestions only: weeding may proceed only with the signed approval of the Division Librarian.</p>
-        <div class="tablebox" id="hl_weed"></div>
-      </div>
-    </div>
-  </section>
+  <!-- LIBRARY BORROWING (librarians) and MY REQUESTS (borrowers) -->
+  <section id="v-learners" class="stack" hidden><div id="lnOut" class="stack"></div></section>
+  <section id="v-myrequests" class="stack" hidden><div id="mrOut" class="stack"></div></section>
 
   <!-- REPORTS -->
   <section id="v-reports" class="stack" hidden>
@@ -604,6 +602,7 @@ let ME=null,schools=[],illRows=[],users=[],page=0,current=null;
 let editing=null,coverData=null,coverChanged=false,callManual=false,pendingRows=[];
 const isAdmin=()=>!!ME&&ME.role==="admin";
 const isApproved=()=>!!ME&&ME.role!=="admin"&&ME.status==="approved";
+let MYID=null,MUSTCHG=false;
 const isDivType=t=>["LR Manager (Division Office)","LR PDO (Division Office)"].includes(t);
 const isDiv=()=>isApproved()&&isDivType(ME.userType)&&!ME.schoolId;
 const canAdd=()=>isAdmin()||(isApproved()&&!isDiv());
@@ -623,6 +622,7 @@ function availHTML(h){
   const a=Math.max(0,h.copies-h.outCopies);
   return a?`<span class="pill good">Available</span><div class="sub">${a} of ${h.copies} cop${h.copies===1?"y":"ies"}</div>`:`<span class="pill poor">On loan</span><div class="sub">Expected back ${fmtDate(h.nextDue)||"soon"}</div>`}
 function borrowBtn(h,cls){const mine=myLib();
+  if(!ME&&!isHub(h.schoolId))return `<button type="button" class="${cls||""}" data-gborrow="${h._id}">Request to borrow</button>`;
   if(!canAdd()&&!isDiv())return `<button type="button" class="${cls||""}" data-guestborrow="${h._id}">${isHub(h.schoolId)?"Borrow this bin":"Request to borrow"}</button>`;
   if(!canAdd()||!mine||h.schoolId===mine)return "";
   const hub=isHub(h.schoolId);
@@ -630,7 +630,7 @@ function borrowBtn(h,cls){const mine=myLib();
 const RULES=`<div class="rules"><h3>Borrowing rules and policy</h3><div class="rulegrid">
  <div><h4>School library collections</h4><ul><li>The loan period is <b>1 day</b>: the book is returned the day after it is borrowed.</li><li>For a longer loan, the borrower must give the <b>reason</b>. The lending library decides.</li><li>Request only for your own library. The lending library approves, releases and marks the book returned.</li></ul></div>
  <div><h4>Library Hub collections</h4><ul><li>Borrowed <b>by bin</b>, not by single title.</li><li>The loan period is <b>1 month</b> per bin.</li><li>At most <b>2 bins</b> per library at a time (requested or on loan).</li><li>Bins are <b>picked up and returned at the Library Hub</b>.</li></ul></div>
- <div><h4>For all loans</h4><ul><li>Return on or before the return date. Late loans are marked <b>Overdue</b>.</li><li>The borrowing library replaces lost or damaged items with the same title or an approved equivalent.</li><li>The lending library sees the name and email of the person who made the request.</li><li>Learners borrow through their own school librarian.</li></ul></div>
+ <div><h4>For all loans</h4><ul><li>Return on or before the return date. Late loans are marked <b>Overdue</b>.</li><li>The borrowing library replaces lost or damaged items with the same title or an approved equivalent.</li><li>The lending library sees the name and email of the person who made the request.</li><li>Learners, teachers and staff borrow from their own school library: they choose <b>Request to borrow</b> on a book (no account needed), and show their school ID or library card at pick-up.</li></ul></div>
 </div><p class="note">The division librarian may update these rules.</p></div>`;
 const isOverdue=r=>r.status==="Lent"&&r.dueDate&&r.dueDate<todayISO();
 
@@ -649,16 +649,182 @@ function libOptions(){
   if(!locked){const saved=store("link-school");if(saved&&lib(saved)&&!$("myLib").dataset.init){$("myLib").value=saved;$("illLib").value=saved;$("d_lib").value=saved;$("myLib").dataset.init="1"}}
   $("myLibL").hidden=!!locked;}
 
+
+/* ===================== borrowing by learners, teachers and staff (no account needed) · notifications · temporary passwords (Dec 2026) ===================== */
+const LEARNER_GRADES=["Kindergarten","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9","Grade 10","Grade 11","Grade 12"];
+const BTYPES=["Learner","Teacher","Non-teaching staff"];
+const LSTEPS=["Requested","Accepted","Processing","Ready for pick-up","Borrowed","Returned"];
+const LACTIVE=["Requested","Accepted","Processing","Ready for pick-up","Borrowed"];
+const LNEXT={"Requested":"Accepted","Accepted":"Processing","Processing":"Ready for pick-up","Ready for pick-up":"Borrowed","Borrowed":"Returned"};
+const LNEXTLABEL={"Requested":"Accept","Accepted":"Start processing","Processing":"Ready for pick-up","Ready for pick-up":"Mark as borrowed","Borrowed":"Mark as returned"};
+let lnTab="requests",lnPeriod="year",lnRows=[],NOTIFS=[],myReq={key:"",last:"",rows:null,msg:""};
+const lOverdue=(r,today)=>r.status==="Borrowed"&&r.due_date&&r.due_date<(today||todayISO());
+const lPill=(r,today)=>{if(lOverdue(r,today))return `<span class="pill poor">🚩 Overdue</span>`;
+  const k={"Requested":"fair","Accepted":"info","Processing":"info","Ready for pick-up":"good","Borrowed":"info","Returned":"mute","Rejected":"poor","Cancelled":"mute"}[r.status]||"mute";
+  return `<span class="pill ${k}">${esc(r.status)}</span>`};
+function tempPassword(){const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",n=new Uint32Array(6);crypto.getRandomValues(n);
+  return "Link@"+Array.from(n,x=>a[x%a.length]).join("")}
+function stepper(r){if(r.status==="Rejected"||r.status==="Cancelled")return "";const at=LSTEPS.indexOf(r.status);
+  return `<div class="lsteps">${LSTEPS.map((s,i)=>`<span class="${i<at?"done":i===at?"now":""}">${esc(s)}</span>`).join("")}</div>`}
+function flagHTML(key){const mine=lnRows.filter(r=>r.borrower_key===key),o=mine.filter(r=>lOverdue(r)).length,l=mine.filter(r=>r.returned_late).length;
+  return (o?`<div><span class="pill poor">🚩 Red flag: ${o} overdue</span></div>`:"")+(l?`<div class="sub">Returned late ${l} time${l>1?"s":""}</div>`:"")}
+const canManageLearners=()=>isAdmin()||(isApproved()&&!!ME.schoolId);
+const canManageSchool=s=>isAdmin()||(isApproved()&&ME.schoolId===s);
+const lastWord=n=>String(n||"").trim().split(/\s+/).filter(w=>!/^(jr|sr|ii|iii|iv|v)\.?$/i.test(w)).pop()||"";
+
+/* ---------- notifications bell (librarians) ---------- */
+async function refreshBell(){const b=$("bellCount");if(!b)return;if(!ME){b.hidden=true;return}
+  try{NOTIFS=(await api("notif_list")).rows;const n=NOTIFS.filter(x=>!x.is_read).length;b.hidden=!n;b.textContent=n}catch(e){}
+  refreshLnBadge()}
+function showBell(){const rows=NOTIFS.slice(0,40);
+  openModal(`<div class="sheethead"><div><div class="eyebrow">Project LINK</div><h3 id="sheetTitle">Notifications</h3></div><button type="button" class="ghost sm" data-close>Close</button></div>
+  <div class="stack">${rows.length?rows.map(n=>`<div class="notif${n.is_read?"":" unread"}"><b>${esc(n.title)}</b><div>${esc(n.body)}</div><div class="sub">${new Date(n.created_at).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</div></div>`).join(""):`<p class="note">No notifications yet.</p>`}
+  ${canManageLearners()||canSeeAll()?`<div class="row" style="justify-content:flex-end"><button type="button" class="ghost sm" data-gotoln>Open Library borrowing</button></div>`:""}</div>`);
+  if(rows.some(n=>!n.is_read))api("notif_read").then(refreshBell).catch(()=>{})}
+setInterval(()=>{if(ME&&!document.hidden)refreshBell()},60000);
+async function refreshLnBadge(){const c=$("lnCount");if(!c)return;
+  if(!ME||!canManageLearners()){c.hidden=true;return}
+  try{const n=(await api("ln_counts",{school:myLib()})).requests;c.hidden=!n;c.textContent=n}catch(e){c.hidden=true}}
+
+/* ---------- what borrowers are told ---------- */
+const BORROW_GUIDE=`<div class="rules"><h3>How to borrow a book</h3><ol class="lguide">
+ <li>Find the book in <a href="#catalog">Search catalog</a>. You can borrow only from <b>your own school library</b>. Open the book and choose <b>Request to borrow</b>. You don't need an account.</li>
+ <li>Type your <b>complete name</b>, and your <b>LRN</b> (learners) or <b>DepEd email</b> (teachers and staff). Write down your <b>request code</b>.</li>
+ <li>Check your request in <a href="#myrequests">My requests</a> using your LRN or DepEd email and your last name: <b>Accepted</b> → <b>Processing</b> → <b>Ready for pick-up</b>. If your request is not accepted, you'll see the librarian's reason.</li>
+ <li>When the book is <b>ready for pick-up</b>, go to your school library. Write your name in the <b>library borrowers' logbook</b>, and show your <b>school ID or library card</b>.</li>
+ <li>The loan is for <b>1 day</b>: return the book the next day. A book borrowed on <b>Friday</b> is returned on <b>Monday</b>.</li>
+ <li>If you do not return the book on time, you get a <b>red flag 🚩</b>, and your librarian sees it when you ask to borrow again.</li></ol></div>`;
+
+/* ---------- borrower: request form (from the catalog) ---------- */
+async function showGuestBorrow(id){let h;try{h=(await api("record",{id})).record}catch(x){toast(x.message);return}
+  openModal(`<div class="sheethead"><div><div class="eyebrow">Request to borrow · ${esc(libName(h.schoolId))}</div><h3 id="sheetTitle">${esc(h.title)}</h3></div><button type="button" class="ghost sm" data-close>Close</button></div>
+  <form class="stack" id="gbForm" novalidate data-hid="${esc(h._id)}">
+   <p class="note" style="margin:0">For learners, teachers and staff of <b>${esc(libName(h.schoolId))}</b>. No account needed.</p>
+   <div class="formgrid">
+    <label>I am a *<select id="gb_type">${optList(BTYPES,"Learner")}</select></label>
+    <label>Complete name *<input id="gb_name" autocomplete="name" placeholder="e.g. Juan Santos Dela Cruz"></label>
+    <label class="gbL">LRN (12 digits) *<input id="gb_lrn" inputmode="numeric" maxlength="12" placeholder="on your school ID or library card"></label>
+    <label class="gbL">Grade level *<select id="gb_grade">${optList(LEARNER_GRADES,"","Select grade level")}</select></label>
+    <label class="gbL">Section<input id="gb_sec" placeholder="e.g. Rizal"></label>
+    <label class="gbS" hidden>DepEd email *<input id="gb_email" type="email" placeholder="name@deped.gov.ph"></label>
+    <label class="span2">Note to the librarian (optional)<input id="gb_note" maxlength="200" placeholder="e.g. for our book report"></label>
+   </div>
+   <ul class="lguide"><li>The loan is <b>1 day</b>. A book borrowed on <b>Friday</b> is returned on <b>Monday</b>.</li><li>When it is <b>ready for pick-up</b>, sign the <b>borrowers' logbook</b> and show your <b>school ID or library card</b>.</li><li>Late returns get a <b>red flag 🚩</b>.</li></ul>
+   <label style="flex-direction:row;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink)"><input id="gb_priv" type="checkbox" style="width:auto;margin-top:3px"><span>I agree that my school library keeps my name, LRN or DepEd email, grade and section to manage this loan (Data Privacy Act of 2012).</span></label>
+   <div class="row"><button type="submit">Send my request</button><span class="note" id="gb_msg" role="alert"></span></div></form>`)}
+document.addEventListener("change",e=>{if(e.target.id==="gb_type"){const L=e.target.value==="Learner";document.querySelectorAll(".gbL").forEach(x=>x.hidden=!L);document.querySelectorAll(".gbS").forEach(x=>x.hidden=L)}});
+async function submitGuestBorrow(f){const v=id=>$(id).value.trim(),type=$("gb_type").value,L=type==="Learner";
+  if(!$("gb_priv").checked){$("gb_msg").textContent="Please tick the data privacy agreement.";return}
+  $("gb_msg").textContent="Sending…";
+  try{const r=await api("guest_request",{id:f.dataset.hid,type,name:v("gb_name"),lrn:L?v("gb_lrn"):"",email:L?"":v("gb_email"),grade:L?$("gb_grade").value:"",section:L?v("gb_sec"):"",note:v("gb_note")});
+    myReq={key:L?v("gb_lrn"):v("gb_email").toLowerCase(),last:lastWord(v("gb_name")),rows:null,msg:""};
+    $("sheet").innerHTML=`<div class="sheethead"><div><div class="eyebrow">Request sent</div><h3 id="sheetTitle">Your request code: <span class="call">${esc(r.code)}</span></h3></div><button type="button" class="ghost sm" data-close>Close</button></div>
+     <div class="stack"><p style="margin:0">Write down your code. The librarian will check your request.</p>
+     <ul class="lguide"><li>Check your request in <b>My requests</b>, using your ${L?"LRN":"DepEd email"} and your last name.</li><li>When it says <b>Ready for pick-up</b>, go to your school library, sign the <b>borrowers' logbook</b>, and show your <b>school ID or library card</b>.</li></ul>
+     <div class="row" style="justify-content:flex-end"><button type="button" data-gotomr>Go to My requests</button></div></div>`}
+  catch(x){$("gb_msg").textContent=x.message}}
+
+/* ---------- borrower: "My requests" page ---------- */
+async function loadMyRequests(){const out=$("mrOut");
+  out.innerHTML=`<div class="panel stack"><h2>My requests</h2><p class="note" style="margin:0">For learners, teachers and staff who asked to borrow a book. Type your LRN (learners) or DepEd email (teachers and staff), and your last name.</p>
+   <form id="mrForm" class="row" novalidate style="align-items:end">
+    <label style="flex:1;min-width:200px">LRN or DepEd email<input id="mr_key" value="${esc(myReq.key)}" autocomplete="off"></label>
+    <label style="flex:1;min-width:160px">Last name<input id="mr_last" value="${esc(myReq.last)}" autocomplete="family-name"></label>
+    <button type="submit">Show my requests</button></form><span class="note" id="mr_msg" role="alert">${esc(myReq.msg)}</span></div>
+   <div id="mrList" class="stack"></div>${BORROW_GUIDE}`;
+  if(myReq.key&&myReq.last)showMyRequests()}
+async function showMyRequests(){const key=myReq.key,last=myReq.last,box=$("mrList");if(!box)return;
+  if(!key||!last){$("mr_msg").textContent="Type your LRN or DepEd email, and your last name.";return}
+  box.innerHTML=`<p class="note">Loading…</p>`;
+  let rows;try{rows=(await api("guest_requests",{key,last})).rows}catch(x){box.innerHTML=`<div class="panel empty">${esc(x.message)}</div>`;return}
+  myReq.rows=rows;
+  if(!rows.length){box.innerHTML=`<div class="panel empty"><strong>No requests found</strong>Check your ${/@/.test(key)?"DepEd email":"LRN"} and last name. To borrow, find a book in <a href="#catalog">Search catalog</a> and choose <b>Request to borrow</b>.</div>`;return}
+  const today=rows[0].today,over=rows.filter(r=>lOverdue(r,today)),act=rows.filter(r=>LACTIVE.includes(r.status)),old=rows.filter(r=>!LACTIVE.includes(r.status));
+  const card=r=>`<div class="panel stack lcard"><div class="row" style="justify-content:space-between;align-items:start"><div><b>${esc(r.title)}</b><div class="sub call">${esc(r.call_no||"")}</div><div class="sub">${esc(libName(r.school_id))} · Requested ${fmtDate(r.requested_at)} · Code <span class="call">${esc(r.code)}</span></div></div>${lPill(r,today)}</div>${stepper(r)}
+    ${r.status==="Ready for pick-up"?`<p class="lnote">📚 Your book is ready. Go to your school library, write your name in the <b>borrowers' logbook</b>, and show your <b>school ID or library card</b>.</p>`:""}
+    ${r.status==="Borrowed"?`<p class="lnote${lOverdue(r,today)?" late":""}">Return on or before <b>${fmtDate(r.due_date)}</b>.${lOverdue(r,today)?" This book is overdue. Please return it right away.":""}</p>`:""}
+    ${["Requested","Accepted","Processing","Ready for pick-up"].includes(r.status)?`<div><button type="button" class="ghost sm" data-gcancel="${r.id}">Cancel this request</button></div>`:""}</div>`;
+  box.innerHTML=(over.length?`<div class="banner" style="border-color:#b3261e;border-left-color:#b3261e;margin:0">🚩 <b>Red flag:</b> ${over.length} overdue book${over.length>1?"s":""}. Please return ${over.length>1?"them":"it"} to your school library right away.</div>`:"")+
+    `<p class="note" style="margin:0">${esc(rows[0].borrower_name)}</p>`+
+    (act.length?act.map(card).join(""):`<div class="panel empty"><strong>No active requests</strong>Find a book in <a href="#catalog">Search catalog</a> and choose <b>Request to borrow</b>.</div>`)+
+    (old.length?`<details class="panel"><summary>Past requests (${old.length})</summary><div class="tablebox"><table><thead><tr><th>Book</th><th>Requested</th><th>Status</th></tr></thead><tbody>${old.map(r=>`<tr><td>${esc(r.title)}</td><td>${fmtDate(r.requested_at)}</td><td>${lPill(r,today)}${r.returned_late?`<div class="sub">Returned late</div>`:""}${r.status==="Rejected"&&r.reason?`<div class="sub">Reason: ${esc(r.reason)}</div>`:""}</td></tr>`).join("")}</tbody></table></div></details>`:"")}
+
+/* ---------- librarian: "Library borrowing" page ---------- */
+async function loadLearners(){const out=$("lnOut");
+  if(!ME){out.innerHTML=`<div class="panel empty"><strong>For librarians</strong>Borrowers: see <a href="#myrequests">My requests</a>.</div>`;return}
+  if(!canManageLearners()&&!canSeeAll()){out.innerHTML=`<div class="panel empty"><strong>Waiting for approval</strong>You can manage borrowing once your account is approved.</div>`;return}
+  const school=lockedLib()||myLib();
+  const tab=(k,l)=>`<button type="button" data-lntab="${k}" aria-pressed="${lnTab===k}">${l}</button>`;
+  out.innerHTML=`<div class="panel stack"><div class="row" style="justify-content:space-between;align-items:center"><h2>Library borrowing${school?": "+esc(libName(school)):" (all school libraries)"}</h2>
+    <div class="seg" role="group" aria-label="Library borrowing">${tab("requests","Requests")}${tab("stats","Statistics")}</div></div>
+    <p class="note" style="margin:0">Learners, teachers and staff send requests without an account. <b>Before you hand over a book, check the borrower's school ID or library card</b> and let them sign the borrowers' logbook.</p>
+    ${!school&&canSeeAll()?`<p class="note" style="margin:0">Choose a library at the top of the page ("Your library") to see one school only.</p>`:""}
+    <details class="rulesbox"><summary>What borrowers are told</summary>${BORROW_GUIDE}</details></div><div id="lnBody" class="stack"><p class="note">Loading…</p></div>`;
+  try{lnRows=(await api("ln_data",{school})).rows}catch(e){$("lnBody").innerHTML=`<div class="panel empty">${esc(e.message)}</div>`;return}
+  if(lnTab==="requests")renderLnRequests();else renderLnStats()}
+function renderLnRequests(){const rank=r=>lOverdue(r)?0:LACTIVE.indexOf(r.status)+1;
+  const act=lnRows.filter(r=>LACTIVE.includes(r.status)).sort((a,b)=>rank(a)-rank(b)||String(a.requested_at).localeCompare(String(b.requested_at)));
+  const done=lnRows.filter(r=>!LACTIVE.includes(r.status)).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,100);
+  const row=(r,active)=>{const can=active&&canManageSchool(r.school_id);
+    return `<tr><td>${fmtDate(r.requested_at)}<div class="sub call">${esc(r.code||"")}</div></td>
+     <td><b>${esc(r.borrower_name)}</b><div class="sub">${esc(r.borrower_type==="Learner"?[r.grade,r.section].filter(Boolean).join(" – "):r.borrower_type)}</div><div class="sub call" style="overflow-wrap:anywhere">${esc(r.lrn?"LRN "+r.lrn:r.email)}</div>${canSeeAll()&&!lockedLib()?`<div class="sub">${esc(libName(r.school_id))}</div>`:""}${flagHTML(r.borrower_key)}</td>
+     <td><b>${esc(r.title)}</b><div class="sub call">${esc([r.call_no,r.accession_no].filter(Boolean).join(" · "))}</div>${r.note?`<div class="sub">Note: ${esc(r.note)}</div>`:""}</td>
+     <td>${lPill(r)}${r.due_date?`<div class="sub">Return by ${fmtDate(r.due_date)}</div>`:""}${r.status==="Rejected"&&r.reason?`<div class="sub">Reason: ${esc(r.reason)}</div>`:""}${r.returned_late?`<div class="sub">Returned late</div>`:""}</td>
+     <td><div class="actions" id="ln-${r.id}">${can?`<button class="sm" data-lnstep="${r.id}">${esc(LNEXTLABEL[r.status])}</button>${r.status!=="Borrowed"?`<button class="danger sm" data-lnreject="${r.id}">Reject</button>`:""}`:""}</div></td></tr>`};
+  const head=`<thead><tr><th>Requested</th><th>Borrower</th><th>Book</th><th>Status</th><th></th></tr></thead>`;
+  $("lnBody").innerHTML=`<div class="stack"><h3>Active requests and loans (${act.length})</h3>${act.length?`<div class="tablebox"><table>${head}<tbody>${act.map(r=>row(r,true)).join("")}</tbody></table></div>`:`<div class="panel empty"><strong>No requests right now</strong>Borrowers request books from Search catalog. You'll get a notification 🔔 for each new request.</div>`}</div>
+   <details class="panel"><summary>Finished, rejected and cancelled (${done.length})</summary>${done.length?`<div class="tablebox"><table>${head}<tbody>${done.map(r=>row(r,false)).join("")}</tbody></table></div>`:`<p class="note">None yet.</p>`}</details>`}
+function lnPeriodStart(){const d=new Date(),y=d.getFullYear();if(lnPeriod==="month")return todayISO().slice(0,8)+"01";
+  if(lnPeriod==="year")return (d.getMonth()>=5?y:y-1)+"-06-01";return ""}
+function topN(map,n){return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function barList(entries){const max=Math.max(1,...entries.map(e=>e[1]));
+  return entries.length?`<div class="lbars">${entries.map(([k,v],i)=>`<div class="lbar${i===0?" top":""}"><span class="lab">${esc(k)}</span><span class="trk"><i style="width:${Math.round(v/max*100)}%"></i></span><b>${v}</b></div>`).join("")}</div>`:`<p class="note">No borrowing yet in this period.</p>`}
+function renderLnStats(){const from=lnPeriodStart();
+  const b=lnRows.filter(r=>r.borrowed_on&&(!from||r.borrowed_on>=from));
+  const t={},c={},g={},sch={};
+  b.forEach(r=>{const tk=r.title+(r.call_no?" ("+r.call_no+")":"");t[tk]=(t[tk]||0)+1;const ck=r.subject||r.rtype||"Not classified";c[ck]=(c[ck]||0)+1;const gk=r.grade||"Not given";g[gk]=(g[gk]||0)+1;
+    const s=sch[r.school_id]=sch[r.school_id]||{n:0,g:{},t:{}};s.n++;s.g[gk]=(s.g[gk]||0)+1;s.t[r.title]=(s.t[r.title]||0)+1});
+  const gOrder=Object.entries(g).sort((a,b)=>b[1]-a[1]),topG=gOrder[0];
+  const per=(k,l)=>`<button type="button" data-lnperiod="${k}" aria-pressed="${lnPeriod===k}">${l}</button>`;
+  const late=b.filter(r=>r.returned_late).length,over=lnRows.filter(r=>lOverdue(r)).length,multi=canSeeAll()&&!lockedLib()&&!myLib();
+  const kpi=(l,v,s)=>`<div class="stat"><span class="note">${l}</span><b style="display:block;font-size:24px">${v}</b>${s?`<span class="sub">${s}</span>`:""}</div>`;
+  $("lnBody").innerHTML=`<div class="panel stack"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Borrowing statistics</h3><div class="seg" role="group" aria-label="Period">${per("month","This month")}${per("year","This school year")}${per("all","All time")}</div></div>
+    <div class="kpis">${kpi("Books borrowed",b.length)}${kpi("Grade level or group that borrows most",topG?esc(topG[0]):"—",topG?topG[1]+" book"+(topG[1]>1?"s":""):"")}${kpi("Returned late",late)}${kpi("Overdue now 🚩",over)}</div>
+    <p class="note" style="margin:0">Counts every book handed to a borrower (marked <b>Borrowed</b>) in the period.</p></div>
+   <div class="twocol"><div class="panel stack"><h3 style="margin:0">Most borrowed titles</h3>${barList(topN(t,10))}</div>
+    <div class="panel stack"><h3 style="margin:0">Most borrowed collections (subject)</h3>${barList(topN(c,10))}</div></div>
+   <div class="panel stack"><h3 style="margin:0">Borrowing by grade level (and teachers, staff)</h3>${barList(gOrder)}</div>
+   ${multi?`<div class="panel stack"><h3 style="margin:0">Per school: grade level that borrows most</h3>${Object.keys(sch).length?`<div class="tablebox"><table><thead><tr><th>School library</th><th>Books borrowed</th><th>Grade level or group that borrows most</th><th>Most borrowed title</th></tr></thead><tbody>${Object.entries(sch).sort((a,b)=>b[1].n-a[1].n).map(([id,s])=>{const tg=topN(s.g,1)[0],tt=topN(s.t,1)[0];return `<tr><td>${esc(libName(id))}</td><td>${s.n}</td><td>${tg?esc(tg[0])+" ("+tg[1]+")":"—"}</td><td>${tt?esc(tt[0])+" ("+tt[1]+")":"—"}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">No borrowing yet in this period.</p>`}</div>`:""}`}
+
+/* ---------- clicks ---------- */
+async function lnClick(t,ds){
+  if(t.id==="bellBtn"){showBell();return true}
+  if(ds.gotoln!==undefined){closeModal();location.hash="learners";return true}
+  if(ds.gotomr!==undefined){closeModal();if(location.hash==="#myrequests")loadMyRequests();else location.hash="myrequests";return true}
+  if(ds.lntab){lnTab=ds.lntab;loadLearners();return true}
+  if(ds.lnperiod){lnPeriod=ds.lnperiod;renderLnStats();return true}
+  if(ds.gborrow){showGuestBorrow(ds.gborrow);return true}
+  if(ds.gcancel){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Yes, cancel this request";return true}
+    try{await api("guest_cancel",{id:ds.gcancel,key:myReq.key,last:myReq.last});toast("Request cancelled");showMyRequests()}catch(x){toast(x.message)}return true}
+  if(ds.lnback!==undefined){renderLnRequests();return true}
+  if(ds.lnstep){const r=lnRows.find(x=>String(x.id)===ds.lnstep);if(!r)return true;const nx=LNEXT[r.status];t.disabled=true;
+    try{await api("ln_update",{id:r.id,status:nx});toast(nx==="Borrowed"?"Marked as borrowed. The return date is in the list.":nx);loadLearners();refreshLnBadge()}catch(x){toast(x.message);t.disabled=false}return true}
+  if(ds.lnreject){const box=$("ln-"+ds.lnreject);if(!box)return true;
+    box.innerHTML=`<span class="confirm" style="flex-direction:column;align-items:flex-start"><label>Reason (the borrower sees this)<input id="lnr-${ds.lnreject}" maxlength="200" placeholder="e.g. The book is for room use only."></label><span class="actions"><button class="danger sm" data-lnrejectok="${ds.lnreject}">Reject</button><button class="ghost sm" data-lnback="1">Back</button></span></span>`;$("lnr-"+ds.lnreject).focus();return true}
+  if(ds.lnrejectok){const why=$("lnr-"+ds.lnrejectok).value.trim();if(!why){toast("Please type the reason.");return true}
+    try{await api("ln_update",{id:ds.lnrejectok,status:"Rejected",reason:why});toast("Rejected");loadLearners();refreshLnBadge()}catch(x){toast(x.message)}return true}
+  return false}
+
 /* ===================== routing ===================== */
-const VIEWS=["home","catalog","add","loans","dashboard","reports","health","libraries","analytics","account"];
-function currentView(){const h=location.hash.slice(1);return VIEWS.includes(h)&&(h!=="home"||ME)&&(h!=="reports"||ME)&&(h!=="health"||canSeeAll())?h:(ME?"home":"catalog")}
+const VIEWS=["home","catalog","add","loans","learners","myrequests","dashboard","reports","libraries","analytics","account"];
+function currentView(){const h=location.hash.slice(1);return VIEWS.includes(h)&&(h!=="home"||ME)&&(h!=="reports"||ME)&&(h!=="learners"||ME)?h:(ME?"home":"catalog")}
 function route(){const v=currentView();
   if(location.hash==="#reports"&&!ME){toast("Please log in to view and print reports.");history.replaceState(null,"","#account");return route()}
-  if(location.hash==="#health"&&!canSeeAll()){history.replaceState(null,"",ME?"#home":"#catalog");return route()}
+  if(location.hash==="#health"){history.replaceState(null,"",ME?"#home":"#catalog");return route()}
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="home")loadHome();else if(v==="catalog")loadCatalog();else if(v==="add")renderAdd();else if(v==="loans")loadLoans();else if(v==="dashboard")loadDashboard();
-  else if(v==="reports")loadReport();else if(v==="health")openHealth();else if(v==="libraries")renderLibraries();else if(v==="analytics")loadAnalytics();else if(v==="account")renderAccount();
+  else if(v==="reports")loadReport();else if(v==="learners")loadLearners();else if(v==="myrequests")loadMyRequests();else if(v==="libraries")renderLibraries();else if(v==="analytics")loadAnalytics();else if(v==="account")renderAccount();
   logVisit(v);}
 addEventListener("hashchange",route);
 
@@ -666,15 +832,17 @@ addEventListener("hashchange",route);
 function applyRole(){libOptions();
   const rl=$("roleLine");
   if(!ME)rl.innerHTML=`Browsing as a visitor · <a href="#account">Log in</a>`;
-  else rl.innerHTML=`<span>Logged in as <b>${esc(ME.name)}</b> · ${isAdmin()?"Division librarian":isDiv()?esc(ME.userType.replace(" (Division Office)",""))+" · Division Office":isApproved()?esc(libName(ME.schoolId)):ME.status==="rejected"?"not approved":"waiting for approval"}</span><span id="locLine"></span><button type="button" class="ghost sm" id="logoutBtn">Log out</button>`;
+  else rl.innerHTML=`<span>Logged in as <b>${esc(ME.name)}</b> · ${isAdmin()?"Division librarian":isDiv()?esc(ME.userType.replace(" (Division Office)",""))+" · Division Office":isApproved()?esc(libName(ME.schoolId)):ME.status==="rejected"?"not approved":"waiting for approval"}</span><span id="locLine"></span><button type="button" class="bell" id="bellBtn" aria-label="Notifications" title="Notifications">🔔<span class="count" id="bellCount" hidden></span></button><button type="button" class="ghost sm" id="logoutBtn">Log out</button>`;
   if(ME){showLoc();gpsGeo()}
-  $("acctLabel").textContent=!ME?"Sign up / Log in":isAdmin()?"Librarian accounts":"My profile";$("homeTab").hidden=!ME;$("repTab").hidden=!ME;$("d_print").hidden=!ME;$("r_backup").hidden=!isAdmin();$("anaTab").hidden=!canSeeAll();$("hlTab").hidden=!canSeeAll();
+  $("acctLabel").textContent=!ME?"Sign up / Log in":isAdmin()?"Librarian accounts":"My profile";$("homeTab").hidden=!ME;$("repTab").hidden=!ME;$("d_print").hidden=!ME;$("r_backup").hidden=!isAdmin();$("anaTab").hidden=!canSeeAll();
   const b=$("acctBanner");b.hidden=true;
-  if(ME&&ME.mustChange){b.hidden=false;b.innerHTML=`The division librarian reset your password. Please <a href="#account">set a new password</a> now.`}
+  if(ME&&ME.mustChange){b.hidden=false;b.innerHTML=`You logged in with a <b>temporary password</b>. Please <a href="#account">set a new password</a> now.`}
   else if(ME&&!isAdmin()&&ME.status==="pending"){b.hidden=false;b.innerHTML="Your registration is <b>waiting for approval</b> by the division librarian. You can add resources once you're approved."}
   else if(ME&&!isAdmin()&&ME.status==="rejected"){b.hidden=false;b.innerHTML="Your registration was not approved. Please contact the division librarian."}
   if(isAdmin())refreshPending();else $("pendCount").hidden=true;
-  if(canAdd())refreshIllBadge();else $("illCount").hidden=true;}
+  if(canAdd())refreshIllBadge();else $("illCount").hidden=true;
+  $("lnTab").hidden=!ME||(!canManageLearners()&&!canSeeAll());$("mrTab").hidden=!!ME;
+  if(ME)refreshBell();else $("lnCount").hidden=true;}
 async function refreshPending(){try{const r=await api("users_list");users=r.users;const n=users.filter(u=>u.status==="pending").length;$("pendCount").hidden=!n;$("pendCount").textContent=n}catch(e){}}
 async function refreshIllBadge(){try{const r=await api("ill_list",{school:myLib()});illRows=r.rows;const l=myLib();
   const n=illRows.filter(x=>(x.status==="Requested"&&(!l||x.lenderId===l))||isOverdue(x)).length;$("illCount").hidden=!n;$("illCount").textContent=n}catch(e){}}
@@ -1471,7 +1639,8 @@ function loginCard(){return `<div class="authwrap"><div class="panel authcard st
    <label>Password<input id="l_pass" type="password" autocomplete="current-password"></label>
    <button type="submit">Log in</button><span class="note" id="l_msg" role="alert"></span>
   </form>
-  <p class="note">Forgot your password? Type your email above, then <button type="button" class="link" id="forgotBtn">send me a reset link</button>.</p>
+  <p class="note">Forgot your password? Ask the division librarian to set a temporary password for you (or type your email above, then <button type="button" class="link" id="forgotBtn">send me a reset link</button>).</p>
+  <p class="note"><b>Learners, teachers and staff</b> don't need an account to borrow. Find a book in <a href="#catalog">Search catalog</a> and choose <b>Request to borrow</b>, then check <a href="#myrequests">My requests</a>.</p>
   <div class="signupbox"><b>New librarian? No account yet?</b><span>Sign up first. The division librarian will approve you.</span><button type="button" class="signupbtn" data-auth="register">Create an account (Sign up)</button></div>
  </div></div>`}
 function registerForm(){return `<form class="panel stack" id="regForm" novalidate>
@@ -1539,10 +1708,10 @@ async function loadUsers(){try{users=(await api("users_list")).users}catch(e){$(
     const sid=u.schoolId||u.reqSchoolId,s=lib(sid);
     const libCell=isDivType(u.userType)&&!u.schoolId?`<b>Division Office</b><div class="sub">CID – LRMS</div>`:s?`<span class="call">${esc(s.id)}</span><br>${esc(s.name)}<div class="sub">${esc(s.district)}</div>`:`<span class="call">${esc(u.reqSchoolId||"—")}</span><br>${esc(u.reqSchoolName||u.schoolOther||"")}<div class="sub">${esc(u.reqDistrict||"")}</div><span class="pill fair">New school</span>`;
     const acts=u.status==="pending"||u.status==="rejected"?`<button class="sm" data-acct="approve" data-uid="${u.id}">Approve</button>${u.status==="pending"?`<button class="danger sm" data-acct="reject" data-uid="${u.id}">Reject</button>`:""}`:isDivType(u.userType)&&!u.schoolId?"":`<button class="ghost sm" data-acct="move" data-uid="${u.id}">Change library</button>`;
-    return `<tr><td><b>${esc(u.name)}</b><div class="sub">${esc([u.userType,u.sex].filter(Boolean).join(" · "))}</div><div class="sub">${esc(u.designation||"")}</div></td><td>${libCell}</td><td style="overflow-wrap:anywhere">${esc(u.email)}<div class="sub">${esc(u.phone)}</div></td><td class="call">${esc(u.username||"—")}</td><td>${fmtDate(u.createdAt)}</td><td><span class="pill ${u.status==="approved"?"good":u.status==="pending"?"fair":"poor"}">${u.status==="approved"?"Approved":u.status==="pending"?"Pending":"Not approved"}</span>${u.mustChange?`<div class="sub">temporary password</div>`:""}<div class="sub">${u.records.toLocaleString()} records</div></td><td><div class="actions" id="acct-${u.id}">${acts}<button class="ghost sm" data-acct="reset" data-uid="${u.id}">Reset password</button><button class="danger sm" data-acct="remove" data-uid="${u.id}">Delete</button></div></td></tr>`}).join("");
+    return `<tr><td><b>${esc(u.name)}</b><div class="sub">${esc([u.userType,u.sex].filter(Boolean).join(" · "))}</div><div class="sub">${esc(u.designation||"")}</div></td><td>${libCell}</td><td style="overflow-wrap:anywhere">${esc(u.email)}<div class="sub">${esc(u.phone)}</div></td><td class="call">${esc(u.username||"—")}</td><td>${fmtDate(u.createdAt)}</td><td><span class="pill ${u.status==="approved"?"good":u.status==="pending"?"fair":"poor"}">${u.status==="approved"?"Approved":u.status==="pending"?"Pending":"Not approved"}</span>${u.mustChange?`<div class="sub">temporary password</div>`:""}<div class="sub">${u.records.toLocaleString()} records</div></td><td><div class="actions" id="acct-${u.id}">${acts}<button class="ghost sm" data-acct="reset" data-uid="${u.id}">Set temporary password</button><button class="danger sm" data-acct="remove" data-uid="${u.id}">Delete</button></div></td></tr>`}).join("");
   const tab=(k,l,n)=>`<button type="button" data-ufilter="${k}" aria-pressed="${userFilter===k}">${l} (${n})</button>`;
   $("usersOut").innerHTML=`<div class="panel stack"><div class="row" style="justify-content:space-between;align-items:center"><h2>Librarian accounts</h2><div class="seg" role="group" aria-label="Filter accounts">${tab("pending","Pending",pend)}${tab("approved","Approved",appr)}${tab("rejected","Not approved",rej)}${tab("all","All",all.length)}</div></div>
-    <p class="note">Librarians create their own account with their School ID. If their school is new, <b>Approve</b> lets you add it to Libraries in one click. For a forgotten password, choose <b>Reset password</b> to email them a link for a new password.</p></div>`+
+    <p class="note">Librarians create their own account with their School ID. If their school is new, <b>Approve</b> lets you add it to Libraries in one click. For a forgotten password, choose <b>Set temporary password</b>, then give the password to the librarian privately (not in a group chat). Project LINK asks them to choose a new one when they log in.</p></div>`+
     (list.length?`<div class="tablebox"><table><thead><tr><th>Name</th><th>School</th><th>Email / mobile</th><th>Username</th><th>Registered</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel empty"><strong>${userFilter==="pending"?"No sign-ups waiting":"No accounts here"}</strong>Send your librarians the link and ask them to choose <b>Create an account</b>.</div>`);}
 
 /* ===================== site analytics ===================== */
@@ -1714,6 +1883,7 @@ $("b_save").onclick=async()=>{const sid=lockedLib()||$("b_school").value;if(!pen
 
 /* ===================== clicks and forms ===================== */
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const ds=t.dataset;
+  if(await lnClick(t,ds))return;
   if(t.id==="logoutBtn"){try{await api("logout")}catch(x){}ME=null;RECOVERY=false;applyRole();location.hash="catalog";route();toast("Logged out");return}
   if(t.id==="forgotBtn"){const em=$("l_login").value.trim();try{await api("forgot",{email:em});$("l_msg").textContent="";toast("Password reset link sent to "+em)}catch(x){$("l_msg").textContent=x.message}return}
   if(t.id==="claimBtn"){try{ME=(await api("claim_admin")).me;applyRole();toast("You are now the division librarian");location.hash="home";route()}catch(x){toast(x.message)}return}
@@ -1757,9 +1927,9 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
       if(ds.acct==="approve-new"){await api("user_approve",{id:uid,createFromRequest:true});const r=await api("schools");schools=r.schools;libOptions();toast(`${u.reqSchoolName} added and ${u.name} approved`);loadUsers();return}
       if(ds.acct==="approve-ok"){await api("user_approve",{id:uid,schoolId:$("as-"+uid).value});toast(u.name+" is approved");loadUsers();return}
       if(ds.acct==="reject"){await api("user_reject",{id:uid});toast("Registration not approved");loadUsers();return}
-      if(ds.acct==="reset"){box.innerHTML=`<span class="confirm">Send ${esc(u.name)} a password reset link by email? <button class="sm" data-acct="reset-ok" data-uid="${uid}">Yes, send</button><button class="ghost sm" data-acct="back" data-uid="${uid}">Back</button></span>`;return}
-      if(ds.acct==="reset-ok"){const r=await api("user_reset_password",{id:uid});
-        box.innerHTML=`<span class="confirm" style="flex-direction:column;align-items:flex-start">A reset link was sent to <b>${esc(r.email)}</b>.<span class="note">Ask ${esc(r.name)} to open the email, click the link and type a new password. Check the Spam folder if it is not in the Inbox.</span><button class="ghost sm" data-acct="back" data-uid="${uid}">Done</button></span>`;return}
+      if(ds.acct==="reset"){box.innerHTML=`<span class="confirm" style="flex-direction:column;align-items:flex-start"><label>Temporary password for ${esc(u.name)}<input id="tp-${uid}" value="${tempPassword()}" autocomplete="off"></label><span class="actions"><button class="sm" data-acct="reset-ok" data-uid="${uid}">Set this password</button><button class="ghost sm" data-acct="back" data-uid="${uid}">Back</button></span></span>`;return}
+      if(ds.acct==="reset-ok"){const pw=$("tp-"+uid).value.trim();const r=await api("set_temp_password",{id:uid,password:pw});
+        box.innerHTML=`<span class="confirm" style="flex-direction:column;align-items:flex-start"><span>Done. ${esc(u.name)} can now log in with <b>${esc(r.email)}</b> and the temporary password <b class="call">${esc(pw)}</b>.</span><span class="note">Send it to them privately, not in a group chat. Project LINK asks them to choose a new password after they log in.</span><button class="ghost sm" data-acct="back" data-uid="${uid}">Done</button></span>`;return}
       if(ds.acct==="remove"){box.innerHTML=`<span class="confirm" style="flex-direction:column;align-items:flex-start">Delete ${esc(u.name)}'s account?${u.records?` They encoded ${u.records.toLocaleString()} records.`:""}
           ${u.records?`<button class="sm" data-acct="remove-keep" data-uid="${uid}">Delete account, keep their records</button><button class="danger sm" data-acct="remove-all" data-uid="${uid}">Delete account and their records</button>`:`<button class="danger sm" data-acct="remove-keep" data-uid="${uid}">Yes, delete account</button>`}
           <button class="ghost sm" data-acct="back" data-uid="${uid}">Keep account</button></span>`;return}
@@ -1768,6 +1938,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
     }catch(x){toast(x.message)}}
 });
 document.addEventListener("submit",async e=>{const f=e.target;
+  if(f.id==="gbForm"){e.preventDefault();submitGuestBorrow(f);return}
+  if(f.id==="mrForm"){e.preventDefault();myReq.key=$("mr_key").value.trim().toLowerCase();myReq.last=$("mr_last").value.trim();myReq.msg="";$("mr_msg").textContent="";showMyRequests();return}
   if(f.id==="illForm"){e.preventDefault();submitBorrow();return}
   if(f.id==="binForm"){e.preventDefault();submitBins();return}
   if(f.id==="loginForm"){e.preventDefault();$("l_msg").textContent="Logging in…";
@@ -1809,7 +1981,7 @@ $("q").addEventListener("input",searchSoon);
 ["fCat","fSchool","fSubject","fGrade"].forEach(id=>$(id).addEventListener("change",()=>{page=0;loadCatalog()}));
 ["r_type","r_cat","r_school","r_from","r_to"].forEach(id=>$(id).addEventListener("change",loadReport));
 $("illLib").addEventListener("change",loadLoans);
-$("d_lib").addEventListener("change",loadProfile);$("hl_lib").addEventListener("change",loadHealth);$("ov_dist").addEventListener("change",()=>{ovFillLibs();loadOverview()});$("ov_type").addEventListener("change",()=>{ovFillLibs();loadOverview()});$("ov_lib").addEventListener("change",loadOverview);
+$("d_lib").addEventListener("change",loadProfile);$("ov_dist").addEventListener("change",()=>{ovFillLibs();loadOverview()});$("ov_type").addEventListener("change",()=>{ovFillLibs();loadOverview()});$("ov_lib").addEventListener("change",loadOverview);
 $("myLib").addEventListener("change",()=>{const v=$("myLib").value;if(v)store("link-school",v);$("illLib").value=v;if(!editing)$("h_school").value=v;route()});
 $("d_print").onclick=()=>{if(!lastProfile){toast("Wait for the chart to load.");return}printPage("Collection Profile",reportHeadHTML("Collection Profile by Subject",lastProfile.name)+profileHTML(lastProfile.P)+SIGN)};
 $("r_print").onclick=printReport;$("r_backup").onclick=downloadBackup;$("r_word").onclick=downloadLpWord;$("r_dl").onclick=downloadCSV;$("r_marc").onclick=downloadMarc;
@@ -1836,7 +2008,7 @@ function chk(r){if(r&&r.error){const m=r.error.message||String(r.error);
   if(/Failed to fetch|NetworkError/i.test(m))throw new Error("Can't reach the database. Check your internet connection.");
   throw new Error(m.replace(/^ERROR:\s*/,""))}return r?r.data:null}
 function hout(r){if(!r)return null;return{_id:String(r.id),schoolId:r.school_id,accessionNo:r.accession_no,callNo:r.call_no||"",title:r.title,author:r.author||"",edition:r.edition||"",place:r.place||"",publisher:r.publisher||"",year:r.pub_year||"",pages:r.pages||"",isbn:r.isbn||"",language:r.lang||"",subject:r.subject||"",grade:r.grade||"",type:r.rtype||"Book",copies:r.copies||1,condition:r.cond||"Good",fund:r.fund||"",dateReceived:r.date_received||"",drNo:r.dr_no||"",remarks:r.remarks||"",bin:r.bin||"",ddc:r.ddc||"",filipiniana:!!r.filipiniana,barcodes:Array.isArray(r.barcodes)?r.barcodes:[],cover:r.cover_url||"",createdAt:r.created_at,updatedAt:r.updated_at,createdBy:r.created_by,outCopies:0,encodedBy:""}}
-function meOut(p,email){if(!p)return null;return{id:p.id,name:p.name||p.email,designation:p.designation||"",email:p.email||email||"",phone:p.phone||"",schoolId:p.school_id||"",schoolOther:p.req_school_id&&!p.school_id?(p.req_school_name||""):"",role:p.role,status:p.status,mustChange:false,
+function meOut(p,email){if(!p)return null;return{id:p.id,name:p.name||p.email,designation:p.designation||"",email:p.email||email||"",phone:p.phone||"",schoolId:p.school_id||"",schoolOther:p.req_school_id&&!p.school_id?(p.req_school_name||""):"",role:p.role,status:p.status,mustChange:p.id===MYID?MUSTCHG:!!p.must_change,
   username:p.username||"",firstName:p.first_name||"",middleName:p.middle_name||"",lastName:p.last_name||"",extName:p.ext_name||"",sex:p.sex||"",userType:p.user_type||"",district:p.req_district||"",
   reqSchoolId:p.req_school_id||"",reqSchoolName:p.req_school_name||"",reqCategory:p.req_category||"",reqDistrict:p.req_district||"",reqEnrollment:p.req_enrollment||0,createdAt:p.created_at,records:p.records||0}}
 function illOut(r){return{loanType:r.loan_type||"item",bin:r.bin||"",borrowDate:r.borrow_date||"",reason:r.reason||"",requesterName:r.requester_name||"",requesterEmail:r.requester_email||"",pickup:r.pickup||"",_id:String(r.id),holdingId:String(r.holding_id),title:r.title,callNo:r.call_no,accessionNo:r.accession_no,lenderId:r.lender_id,borrowerId:r.borrower_id,copies:r.copies,neededBy:r.needed_by||"",purpose:r.purpose||"",contact:r.contact||"",contactInfo:r.contact_info||"",message:r.message||"",status:r.status,dueDate:r.due_date||"",note:r.note||"",requestedAt:r.requested_at,lentAt:r.lent_at||"",returnedAt:r.returned_at||"",history:r.history||[]}}
@@ -1847,6 +2019,7 @@ async function allSchools(){return chk(await sb.from("schools").select("*").orde
 async function session(){const r=await sb.auth.getSession();return r.data&&r.data.session}
 /* make sure a signed-in user has a profile row (built from what they typed at sign-up) */
 async function ensureProfile(){const s=await session();if(!s)return null;
+  MYID=s.user.id;MUSTCHG=!!(s.user.user_metadata||{}).must_change;
   let p=chk(await sb.from("profiles").select("*").eq("id",s.user.id).maybeSingle());
   if(!p){const m=(s.user.user_metadata&&s.user.user_metadata.profile)||{};
     const row=Object.assign({id:s.user.id,email:s.user.email,name:fullName(m.first_name,m.middle_name,m.last_name,m.ext_name)||s.user.email},m,{id:s.user.id,email:s.user.email});
@@ -1910,7 +2083,7 @@ async function api(action,data){data=data||{};
     return{me:meOut(await ensureProfile())}}
   case "change_password":{needLogin();const nw=String(data.new||"");if(nw.length<8)throw new Error("The new password must have at least 8 characters.");
     if(!RECOVERY){const v=await sb.auth.signInWithPassword({email:ME.email,password:String(data.old||"")});if(v.error)throw new Error("Your current password is not correct.")}
-    const r=await sb.auth.updateUser({password:nw});if(r.error)throw new Error(r.error.message);RECOVERY=false;return{me:meOut(await ensureProfile())}}
+    const r=await sb.auth.updateUser({password:nw,data:{must_change:false}});if(r.error)throw new Error(r.error.message);RECOVERY=false;const p=await ensureProfile();MUSTCHG=false;return{me:meOut(p)}}
   case "claim_admin":{needLogin();chk(await sb.rpc("claim_admin"));ADMIN_EXISTS=true;return{me:meOut(await ensureProfile())}}
   case "schools":return{schools:await allSchools()};
   case "school_save":{needAdmin();const id=cleanId(data.id),name=S(data.name,200),district=S(data.district,120);if(!id||!name||!district)throw new Error("ID, name and district are required.");
@@ -2009,6 +2182,16 @@ async function api(action,data){data=data||{};
     if(h.role==="admin")h.recent=await outFor(chk(await sb.from("holdings").select("*").order("created_at",{ascending:false}).limit(8))||[]);
     else if(h.status==="approved")h.recent=await outFor(chk(await sb.from("holdings").select("*").eq("school_id",ME.schoolId).order("created_at",{ascending:false}).limit(8))||[]);
     h.noHoldings=h.noHoldings||[];return h}
+  case "notif_list":{needLogin();return{rows:chk(await sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(60))||[]}}
+  case "notif_read":{needLogin();chk(await sb.from("notifications").update({is_read:true}).eq("user_id",ME.id).eq("is_read",false));return{ok:true}}
+  case "ln_counts":{needLogin();const sc=cleanId(data.school);let q=sb.from("borrow_requests").select("id",{count:"exact",head:true}).eq("status","Requested");if(sc)q=q.eq("school_id",sc);const a=await q;chk(a);return{requests:a.count||0}}
+  case "ln_data":{needLogin();const sc=cleanId(data.school);let q=sb.from("borrow_requests").select("*").order("requested_at",{ascending:false}).limit(1000);if(sc)q=q.eq("school_id",sc);return{rows:chk(await q)||[]}}
+  case "ln_update":{needLogin();chk(await sb.rpc("borrow_update",{p_id:Number(data.id),p_status:S(data.status,30),p_reason:S(data.reason,300)}));return{ok:true}}
+  case "guest_request":{const code=chk(await sb.rpc("guest_request",{p_holding:Number(data.id),p_type:S(data.type,30),p_name:S(data.name,160),p_lrn:S(data.lrn,12),p_email:S(data.email,190),p_grade:S(data.grade,30),p_section:S(data.section,60),p_note:S(data.note,200)}));return{code}}
+  case "guest_requests":{return{rows:chk(await sb.rpc("guest_requests",{p_key:S(data.key,190),p_last:S(data.last,80)}))||[]}}
+  case "guest_cancel":{chk(await sb.rpc("guest_cancel",{p_id:Number(data.id),p_key:S(data.key,190),p_last:S(data.last,80)}));return{ok:true}}
+  case "set_temp_password":{needAdmin();const pw=String(data.password||"");if(pw.length<8)throw new Error("The password must have at least 8 characters.");
+    const email=chk(await sb.rpc("link_set_password",{p_user:data.id,p_password:pw}));return{email}}
   case "users_list":{needAdmin();const rows=chk(await sb.rpc("admin_users"))||[];return{users:rows.map(p=>meOut(p))}}
   case "user_approve":{needAdmin();let sid=cleanId(data.schoolId);
     const u=chk(await sb.from("profiles").select("*").eq("id",data.id).maybeSingle());if(!u)throw new Error("Account not found.");
